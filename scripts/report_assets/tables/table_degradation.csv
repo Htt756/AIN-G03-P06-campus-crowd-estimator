@@ -1,0 +1,8 @@
+method,accuracy_at_5pct,accuracy_at_15pct,accuracy_at_30pct,drop_pp,drop_pp_per_noise_point
+Sensor (baseline),0.836,0.7865,0.711,12.5,0.5
+Majority vote (causal),0.7338,0.7147,0.6682,6.57,0.263
+Majority vote (centered),0.8182,0.7772,0.7113,10.68,0.427
+Forward,0.836,0.7865,0.7187,11.73,0.469
+Viterbi,0.8385,0.79,0.719,11.95,0.478
+Forward (base B),0.836,0.7865,0.711,12.5,0.5
+Viterbi (base B),0.844,0.7995,0.7287,11.53,0.461

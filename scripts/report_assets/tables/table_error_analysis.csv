@@ -1,0 +1,13 @@
+scenario,method,fixed_pct_error_run_1,steps_error_run_1,fixed_pct_error_run_2,steps_error_run_2,fixed_pct_error_run_3plus,steps_error_run_3plus,broken_total,broken_at_boundary_pct,boundary_share_of_correct_readings_pct
+P06-STABLE-LOW,Majority vote (causal),36.36,143,19.44,36,20.0,15,186,91.94,52.88
+P06-STABLE-LOW,Forward,0.0,143,0.0,36,0.0,15,0,,52.88
+P06-STABLE-LOW,Viterbi,35.66,143,5.56,36,13.33,15,61,91.8,52.88
+P06-RAPID-TRANSITION,Majority vote (causal),34.98,203,20.31,64,15.0,20,231,90.04,54.58
+P06-RAPID-TRANSITION,Forward,0.0,203,0.0,64,0.0,20,0,,54.58
+P06-RAPID-TRANSITION,Viterbi,40.89,203,10.94,64,15.0,20,97,88.66,54.58
+P06-HIGH-NOISE,Majority vote (causal),31.73,936,17.22,540,14.16,353,736,81.25,54.5
+P06-HIGH-NOISE,Forward,7.37,936,3.7,540,2.83,353,73,76.71,54.5
+P06-HIGH-NOISE,Viterbi,43.16,936,23.33,540,13.6,353,570,84.56,54.5
+P06-MISLEADING-OBSERVATIONS,Majority vote (causal),30.91,728,16.92,396,13.08,260,554,80.14,55.2
+P06-MISLEADING-OBSERVATIONS,Forward,7.01,728,4.04,396,3.46,260,59,77.97,55.2
+P06-MISLEADING-OBSERVATIONS,Viterbi,42.45,728,23.23,396,13.85,260,449,84.63,55.2

@@ -1,0 +1,22 @@
+noise,method,accuracy_mean,accuracy_std,time_ms_mean,sequences
+0.05,Sensor (baseline),0.836,0.0376,0.0008,30
+0.05,Majority vote (causal),0.7338,0.0309,0.7222,30
+0.05,Majority vote (centered),0.8182,0.0394,0.7346,30
+0.05,Forward,0.836,0.0376,0.7204,30
+0.05,Viterbi,0.8385,0.0371,1.2564,30
+0.05,Forward (base B),0.836,0.0376,0.8096,30
+0.05,Viterbi (base B),0.844,0.0408,1.3256,30
+0.15,Sensor (baseline),0.7865,0.04,0.0008,30
+0.15,Majority vote (causal),0.7147,0.0337,0.8278,30
+0.15,Majority vote (centered),0.7772,0.0413,0.8296,30
+0.15,Forward,0.7865,0.04,0.8417,30
+0.15,Viterbi,0.79,0.0406,1.3831,30
+0.15,Forward (base B),0.7865,0.04,0.8242,30
+0.15,Viterbi (base B),0.7995,0.0441,1.3849,30
+0.3,Sensor (baseline),0.711,0.0418,0.0008,30
+0.3,Majority vote (causal),0.6682,0.0455,0.763,30
+0.3,Majority vote (centered),0.7113,0.0469,0.7773,30
+0.3,Forward,0.7187,0.0432,0.7242,30
+0.3,Viterbi,0.719,0.0424,1.1937,30
+0.3,Forward (base B),0.711,0.0418,0.7227,30
+0.3,Viterbi (base B),0.7287,0.0511,1.3026,30
