@@ -7,6 +7,7 @@ Then:
     python scripts/make_report_assets.py
 
 Writes to scripts/report_assets/figures (PNG) and scripts/report_assets/tables (CSV).
+The report is black and white, so every figure uses greys, markers, line styles and hatching only.
 The tables and figures are computed only from the CSV files that these scripts write.
 """
 
@@ -40,13 +41,26 @@ DISPLAY_ORDER = [
     "Forward",
     "Viterbi",
 ]
-STYLE = {  # colour, marker
-    "Sensor (baseline)": ("#555555", "o"),
-    "Majority vote (causal)": ("#d98c3c", "s"),
-    "Majority vote (centered)": ("#e8c07a", "D"),
-    "Forward": ("#2a7fba", "^"),
-    "Viterbi": ("#b5382c", "v"),
+STYLE = {  # black-and-white styling: line colour, marker, line style, bar fill, bar hatch
+    "Sensor (baseline)": dict(color="black", marker="o", linestyle="--", facecolor="#d0d0d0", hatch=""),
+    "Majority vote (causal)": dict(color="#444444", marker="s", linestyle=":", facecolor="white", hatch="////"),
+    "Majority vote (centered)": dict(color="#777777", marker="D", linestyle="-.", facecolor="white", hatch="\\\\\\\\"),
+    "Forward": dict(color="black", marker="^", linestyle="-", facecolor="#808080", hatch=""),
+    "Viterbi": dict(color="#555555", marker="v", linestyle="-", facecolor="black", hatch=""),
 }
+plt.rcParams.update(
+    {
+        "font.family": "serif",
+        "font.serif": ["Times New Roman", "Times", "Liberation Serif", "DejaVu Serif"],
+        "hatch.linewidth": 0.8,
+    }
+)
+
+
+def bar_kwargs(method):
+    """Keyword arguments that draw a bar for this method in black and white."""
+    st = STYLE[method]
+    return dict(color=st["facecolor"], edgecolor="black", hatch=st["hatch"], linewidth=0.8)
 
 
 def label(method):
@@ -184,11 +198,11 @@ def part_a():
     fig, ax = plt.subplots(figsize=(6.4, 4.0))
     shifts = [(i - (len(plotted) - 1) / 2) * 0.55 for i in range(len(plotted))]  # keep overlapping bars visible
     for m, shift in zip(plotted, shifts):
-        colour, marker = STYLE[m]
+        st = STYLE[m]
         means = [mean(acc[n][m].values()) for n in noises]
         stds = [stdev(acc[n][m].values()) for n in noises]
-        ax.errorbar([x + shift for x in x_pct], means, yerr=stds, label=m, color=colour, marker=marker,
-                    markersize=5, capsize=3, linewidth=1.3)
+        ax.errorbar([x + shift for x in x_pct], means, yerr=stds, label=m, color=st["color"], marker=st["marker"],
+                    linestyle=st["linestyle"], markersize=5, capsize=3, linewidth=1.3)
     ax.set_xticks(x_pct)
     ax.set_xticklabels([f"{x}%" for x in x_pct])
     ax.set_xlabel("Sensor noise level")
@@ -200,7 +214,10 @@ def part_a():
     # figure: degradation from the lowest to the highest noise
     fig, ax = plt.subplots(figsize=(6.4, 3.4))
     drops = [next(r["drop_pp"] for r in degradation if r["method"] == m) for m in plotted]
-    ax.barh(plotted[::-1], drops[::-1], color=[STYLE[m][0] for m in plotted[::-1]])
+    for y, (m, value) in enumerate(zip(plotted[::-1], drops[::-1])):
+        ax.barh(y, value, **bar_kwargs(m))
+    ax.set_yticks(range(len(plotted)))
+    ax.set_yticklabels(plotted[::-1])
     for i, value in enumerate(drops[::-1]):
         ax.text(value + 0.1, i, f"{value:.1f}", va="center", fontsize=8)
     ax.set_xlabel(f"Accuracy lost from {x_pct[0]}% to {x_pct[-1]}% noise (percentage points)")
@@ -211,7 +228,10 @@ def part_a():
     mid = noises[len(noises) // 2]
     fig, ax = plt.subplots(figsize=(6.4, 3.4))
     times = [mean(ms[mid][m]) for m in plotted]
-    ax.barh(plotted[::-1], times[::-1], color=[STYLE[m][0] for m in plotted[::-1]])
+    for y, (m, value) in enumerate(zip(plotted[::-1], times[::-1])):
+        ax.barh(y, value, **bar_kwargs(m))
+    ax.set_yticks(range(len(plotted)))
+    ax.set_yticklabels(plotted[::-1])
     ax.set_xscale("log")
     for i, value in enumerate(times[::-1]):
         ax.text(value * 1.1, i, f"{value:.3f} ms", va="center", fontsize=8)
@@ -272,7 +292,7 @@ def part_b():
         means = [mean(float(r["accuracy"]) for r in grouped[sc][m]) for sc in scenarios]
         stds = [stdev(float(r["accuracy"]) for r in grouped[sc][m]) for sc in scenarios]
         positions = [k + (i - (len(plotted) - 1) / 2) * width for k in range(len(scenarios))]
-        ax.bar(positions, means, width, yerr=stds, capsize=2, label=m, color=STYLE[m][0])
+        ax.bar(positions, means, width, yerr=stds, capsize=2, label=m, ecolor="black", **bar_kwargs(m))
     ax.set_xticks(range(len(scenarios)))
     ax.set_xticklabels([short(s) for s in scenarios], fontsize=8)
     ax.set_ylabel("Accuracy (mean ± std over seeds)")
@@ -305,7 +325,7 @@ def part_b():
             r = next(x for x in analysis_rows if x["scenario"] == sc and x["method"] == m)
             values = [r["fixed_pct_error_run_1"], r["fixed_pct_error_run_2"], r["fixed_pct_error_run_3plus"]]
             positions = [k + (i - 1) * width for k in range(3)]
-            ax.bar(positions, [v or 0 for v in values], width, label=m, color=STYLE[m][0])
+            ax.bar(positions, [v or 0 for v in values], width, label=m, **bar_kwargs(m))
         ax.set_xticks(range(3))
         ax.set_xticklabels(["1 step", "2 steps", "3+ steps"], fontsize=8)
         ax.set_title(short(sc), fontsize=9)
@@ -318,10 +338,55 @@ def part_b():
     save_figure(fig, "fig_fix_by_error_run.png")
 
 
+# ---------------------------------------------------------------- part C: architecture diagram
+def part_c():
+    from matplotlib.patches import FancyBboxPatch
+
+    fig, ax = plt.subplots(figsize=(7.4, 2.7))
+    ax.set_xlim(0, 10.3)
+    ax.set_ylim(0.25, 3.85)
+    ax.axis("off")
+
+    boxes = [
+        (0.15, "Streamlit dashboard\nstarter/app.py\n\nsettings, playback\ncontrols"),
+        (2.90, "Data and model\npreparation\n\nloader.py, analysis.py,\ngenerate_sequence.py,\nhmm_config.json"),
+        (5.65, "AI core\ntraffic_core.py\n\nForward, Viterbi\n(+ baselines.py)"),
+        (8.40, "Result view\nstarter/app.py\n\ncharts, metrics,\ntables"),
+    ]
+    y0, w, h = 1.55, 1.75, 1.95
+    for x, text in boxes:
+        ax.add_patch(FancyBboxPatch((x, y0), w, h, boxstyle="round,pad=0.02,rounding_size=0.12",
+                                    facecolor="white", edgecolor="black", linewidth=1.2))
+        ax.text(x + w / 2, y0 + h / 2, text, ha="center", va="center", fontsize=7.5, linespacing=1.25)
+
+    mid = y0 + h / 2
+    arrow = dict(arrowstyle="-|>", color="black", linewidth=1.2, shrinkA=0, shrinkB=0)
+    labels = ["user\nchoices", "readings,\nHMM\nparameters", "beliefs,\nstate path"]
+    for i, text in enumerate(labels):
+        x_start = boxes[i][0] + w + 0.03
+        x_end = boxes[i + 1][0] - 0.03
+        ax.annotate("", xy=(x_end, mid), xytext=(x_start, mid), arrowprops=arrow)
+        ax.text((x_start + x_end) / 2, mid + 0.18, text, ha="center", va="bottom", fontsize=6.5, linespacing=1.15)
+
+    # ground truth goes straight to the evaluation view and never to the AI core
+    x_data = boxes[1][0] + w / 2
+    x_view = boxes[3][0] + w / 2
+    y_low = 0.85
+    ax.plot([x_data, x_data], [y0 - 0.03, y_low], color="black", linewidth=1.2, linestyle="--")
+    ax.plot([x_data, x_view], [y_low, y_low], color="black", linewidth=1.2, linestyle="--")
+    ax.annotate("", xy=(x_view, y0 - 0.03), xytext=(x_view, y_low),
+                arrowprops=dict(arrowstyle="-|>", color="black", linewidth=1.2, linestyle="--",
+                                shrinkA=0, shrinkB=0))
+    ax.text((x_data + x_view) / 2, y_low - 0.12, "synthetic ground truth: used only for evaluation, never as input to the AI core",
+            ha="center", va="top", fontsize=7)
+    save_figure(fig, "fig_architecture.png")
+
+
 def main():
     print("Writing report assets...")
     part_a()
     part_b()
+    part_c()
     print("Done. Tables and figures are in scripts/report_assets/.")
 
 

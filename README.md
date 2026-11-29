@@ -63,13 +63,15 @@ run times are machine dependent. Each takes from a few seconds to a few minutes.
 python scripts/run_experiment.py
 python scripts/run_scenarios.py
 python scripts/make_report_assets.py
+python scripts/check_forward_vs_sensor.py
 ```
 
 | Script | What it does | Writes |
 |---|---|---|
 | `scripts/run_experiment.py` | Accuracy, run time and paired tests for sensor baseline, majority vote, Forward, Viterbi at noise 5% / 15% / 30%, over 30 sequences each | `scripts/results.csv` (tables are printed) |
 | `scripts/run_scenarios.py` | The four scenarios exactly as configured, plus 30 other seeds per scenario; error analysis by length of runs of wrong readings | `scripts/scenario_single_seed.csv`, `scripts/scenario_multiseed.csv`, `scripts/scenario_error_analysis.csv` |
-| `scripts/make_report_assets.py` | Turns the CSV files above into the report tables and figures | `scripts/report_assets/tables/*.csv`, `scripts/report_assets/figures/*.png` |
+| `scripts/make_report_assets.py` | Turns the CSV files above into the report tables and black-and-white figures, and draws the architecture diagram | `scripts/report_assets/tables/*.csv`, `scripts/report_assets/figures/*.png` |
+| `scripts/check_forward_vs_sensor.py` | Counts the steps where the Forward label differs from the raw sensor reading (30 sequences per noise level) | printed to the terminal |
 
 Seeds and settings:
 
@@ -87,7 +89,6 @@ python scripts/generate_sequence.py --length 200 --seed 42 --noise 0.05
 python scripts/generate_sequence.py --length 200 --seed 42 --noise 0.15
 python scripts/generate_sequence.py --length 200 --seed 42 --noise 0.30
 ```
-
 ## 5. Tests
 
 ```
@@ -114,7 +115,8 @@ starter/
   loader.py         data loading (provided with the starter)
   app.py            Streamlit dashboard
 scripts/
-  generate_sequence.py, run_experiment.py, run_scenarios.py, make_report_assets.py
+  generate_sequence.py, run_experiment.py, run_scenarios.py, make_report_assets.py,
+  check_forward_vs_sensor.py
 tests/              unit tests
 data/               hmm_config.json, scenarios.json, three committed sequences, checksums
 requirements.txt
