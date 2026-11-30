@@ -146,7 +146,7 @@ def render(t: int) -> None:
             alt.Chart(now)
             .mark_bar()
             .encode(
-                x=alt.X("state:N", sort=STATES, title=None),
+                x=alt.X("state:N", sort=STATES, title=None, axis=alt.Axis(labelAngle=0)),
                 y=alt.Y("probability:Q", scale=alt.Scale(domain=[0, 1])),
                 color=alt.Color("state:N", scale=alt.Scale(domain=STATES, range=COLORS), legend=None),
                 tooltip=["state", alt.Tooltip("probability:Q", format=".2f")],
@@ -158,8 +158,25 @@ def render(t: int) -> None:
     with right:
         st.subheader("Belief over time")
         steps = list(range(lo, t + 1))
-        history = pd.DataFrame({s: [beliefs[i][s] for i in steps] for s in STATES}, index=steps)
-        st.line_chart(history, color=COLORS)
+        history = pd.DataFrame(
+            [{"step": i, "state": s, "probability": beliefs[i][s]} for i in steps for s in STATES]
+        )
+        lines = (
+            alt.Chart(history)
+            .mark_line()
+            .encode(
+                x=alt.X("step:Q", title="step"),
+                y=alt.Y("probability:Q", scale=alt.Scale(domain=[0, 1])),
+                color=alt.Color(
+                    "state:N",
+                    scale=alt.Scale(domain=STATES, range=COLORS),
+                    legend=alt.Legend(title="state"),
+                ),
+                tooltip=["step", "state", alt.Tooltip("probability:Q", format=".2f")],
+            )
+            .properties(height=260)
+        )
+        st.altair_chart(lines, use_container_width=True)
         st.caption("How the three probabilities move as new readings arrive")
 
     order = (
